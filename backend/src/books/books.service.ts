@@ -4,6 +4,7 @@ import { Prisma, type Book } from '../generated/prisma/client.js';
 import type { Paginated } from '../common/pagination.types.js';
 import type { CreateBookDto } from './dto/create-book.dto.js';
 import type { ListBooksQueryDto } from './dto/list-books-query.dto.js';
+import { UpdateBookDto } from './dto/update-book.dto.js';
 
 @Injectable()
 export class BooksService {
@@ -67,4 +68,14 @@ findOwnedByIds(ownerId: string, ids: string[]): Promise<Pick<Book, 'id' | 'name'
     });
     if (count === 0) throw new NotFoundException('Book not found');
   }
+  async updateOwn(id: string, ownerId: string, dto: UpdateBookDto): Promise<Book> {
+  const { count } = await this.prisma.book.updateMany({ where: { id, ownerId }, data: { ...dto } });
+  if (count === 0) throw new NotFoundException('Book not found');
+  return this.findOne(id);
+}
+
+async remove(id: string): Promise<void> {
+  const { count } = await this.prisma.book.deleteMany({ where: { id } });
+  if (count === 0) throw new NotFoundException('Book not found');
+}
 }
