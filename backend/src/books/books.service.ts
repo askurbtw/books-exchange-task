@@ -9,7 +9,10 @@ import type { ListBooksQueryDto } from './dto/list-books-query.dto.js';
 export class BooksService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findPage(query: ListBooksQueryDto, ownerId?: string): Promise<Paginated<Book>> {
+  async findPage(
+    query: ListBooksQueryDto,
+    ownerId?: string,
+  ): Promise<Paginated<Book>> {
     const { page, limit, search, sort } = query;
 
     const where: Prisma.BookWhereInput = {
@@ -25,7 +28,7 @@ export class BooksService {
     const [items, total] = await this.prisma.$transaction([
       this.prisma.book.findMany({
         where,
-        orderBy: [{ name: sort }, { id: 'asc' }], 
+        orderBy: [{ name: sort }, { id: 'asc' }],
         skip: (page - 1) * limit,
         take: limit,
       }),
@@ -34,13 +37,34 @@ export class BooksService {
 
     return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
+  async findOne(id: string): Promise<Book> {
+    const book = await this.prisma.book.findUnique({ where: { id } });
+    if (!book) throw new NotFoundException('Book not found');
+    return book;
+  }
+  findAllByOwner(ownerId: string): Promise<Pick<Book, 'id' | 'name' | 'author'>[]> {
+  return this.prisma.book.findMany({
+    where: { ownerId },
+    orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    select: { id: true, name: true, author: true },
+  });
+}
 
+findOwnedByIds(ownerId: string, ids: string[]): Promise<Pick<Book, 'id' | 'name' | 'author'>[]> {
+  return this.prisma.book.findMany({
+    where: { ownerId, id: { in: ids } },
+    orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    select: { id: true, name: true, author: true },
+  });
+}
   create(ownerId: string, dto: CreateBookDto): Promise<Book> {
     return this.prisma.book.create({ data: { ...dto, ownerId } });
   }
 
   async removeOwn(id: string, ownerId: string): Promise<void> {
-    const { count } = await this.prisma.book.deleteMany({ where: { id, ownerId } });
+    const { count } = await this.prisma.book.deleteMany({
+      where: { id, ownerId },
+    });
     if (count === 0) throw new NotFoundException('Book not found');
   }
 }

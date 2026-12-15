@@ -6,30 +6,62 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
 enum Role {
   USER
   ADMIN
 }
 
 model User {
-  id               String   @id @default(uuid())
-  email            String   @unique
-  name             String
-  passwordHash     String
-  refreshTokenHash String?
-  role             Role     @default(USER)
-  books            Book[]
-  createdAt        DateTime @default(now())
+  id                       String            @id @default(uuid())
+  email                    String            @unique
+  name                     String
+  passwordHash             String
+  refreshTokenHash         String?
+  role                     Role              @default(USER)
+  books                    Book[]
+  sentExchangeRequests     ExchangeRequest[] @relation("ExchangeRequester")
+  receivedExchangeRequests ExchangeRequest[] @relation("ExchangeOwner")
+  createdAt                DateTime          @default(now())
 }
 
 model Book {
-  id        String   @id @default(uuid())
-  name      String
-  author    String
-  photoUrl  String?
-  ownerId   String
-  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+  id               String                @id @default(uuid())
+  name             String
+  author           String
+  photoUrl         String?
+  ownerId          String
+  owner            User                  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  exchangeRequests ExchangeRequest[]
+  offeredIn        ExchangeRequestBook[] // нове
+  createdAt        DateTime              @default(now())
 
   @@index([ownerId])
+}
+
+model ExchangeRequest {
+  id           String                @id @default(uuid())
+  bookId       String
+  book         Book                  @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  requesterId  String
+  requester    User                  @relation("ExchangeRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  ownerId      String
+  owner        User                  @relation("ExchangeOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  offeredBooks ExchangeRequestBook[] // нове
+  readAt       DateTime?
+  createdAt    DateTime              @default(now())
+
+  @@unique([bookId, requesterId])
+  @@index([ownerId, readAt])
+}
+
+// нове
+model ExchangeRequestBook {
+  requestId String
+  request   ExchangeRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  bookId    String
+  book      Book            @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([requestId, bookId])
+  @@index([bookId])
 }
