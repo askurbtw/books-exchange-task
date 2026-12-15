@@ -18,6 +18,10 @@ export class MeBooksController {
   create(@CurrentUser() user: AuthUser, @Body() dto: CreateBookDto) {
     return this.books.create(user.id, dto);
   }
+  @Get('all')
+listAll(@CurrentUser() user: AuthUser) {
+  return this.books.findAllByOwner(user.id);
+}
 
   @Delete(':id')
   @HttpCode(204)
