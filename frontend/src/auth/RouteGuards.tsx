@@ -14,7 +14,7 @@ export function ProtectedRoute({ roles }: { roles?: Role[] }) {
   return <Outlet />;
 }
 
-// /login і /register для вже залогіненого не потрібні
+
 export function GuestRoute() {
   const { user, isLoading } = useAuth();
   const location = useLocation();

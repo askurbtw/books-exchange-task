@@ -32,7 +32,7 @@ async function readMessage(res: Response): Promise<string> {
   }
 }
 
-// один спільний refresh для всіх одночасних викликів
+
 let refreshPromise: Promise<Session | null> | null = null;
 
 export function refreshSession(): Promise<Session | null> {
@@ -60,24 +60,26 @@ export function refreshSession(): Promise<Session | null> {
 type Options = Omit<RequestInit, 'body' | 'headers'> & {
   body?: unknown;
   headers?: Record<string, string>;
-  auth?: boolean; // false для login/register
+  auth?: boolean; 
 };
 
 export async function api<T>(
   path: string,
   { body, auth = true, headers, ...init }: Options = {},
 ): Promise<T> {
-  const send = () =>
-    fetch(`${API_URL}${path}`, {
-      ...init,
-      credentials: 'include',
-      headers: {
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-        ...(auth && accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-        ...headers,
-      },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
+  const send = () => {
+  const isForm = body instanceof FormData;
+  return fetch(`${API_URL}${path}`, {
+    ...init,
+    credentials: 'include',
+    headers: {
+      ...(body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
+      ...(auth && accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      ...headers,
+    },
+    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
+  });
+};
 
   let res = await send();
 
