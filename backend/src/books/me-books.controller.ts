@@ -1,9 +1,10 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import type { AuthUser } from '../auth/auth.types.js';
 import { BooksService } from './books.service.js';
 import { CreateBookDto } from './dto/create-book.dto.js';
 import { ListBooksQueryDto } from './dto/list-books-query.dto.js';
+import { UpdateBookDto } from './dto/update-book.dto.js';
 
 @Controller('me/books')
 export class MeBooksController {
@@ -21,6 +22,14 @@ export class MeBooksController {
   @Get('all')
 listAll(@CurrentUser() user: AuthUser) {
   return this.books.findAllByOwner(user.id);
+}
+@Patch(':id')
+update(
+  @CurrentUser() user: AuthUser,
+  @Param('id', ParseUUIDPipe) id: string,
+  @Body() dto: UpdateBookDto,
+) {
+  return this.books.updateOwn(id, user.id, dto);
 }
 
   @Delete(':id')
