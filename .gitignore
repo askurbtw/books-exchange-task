@@ -1,0 +1,30 @@
+# залежності (усі рівні вкладеності)
+**/node_modules/
+
+# збірка та тести
+**/dist/
+**/build/
+**/coverage/
+
+# секрети та локальні налаштування
+**/.env
+**/.env.*
+!**/.env.example
+
+# згенерований Prisma-клієнт
+**/src/generated/prisma/
+
+# логи
+*.log
+npm-debug.log*
+
+# ОС і редактори
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# тимчасові файли
+*.tmp
+**/.cache/
