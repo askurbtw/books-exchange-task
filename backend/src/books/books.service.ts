@@ -38,11 +38,14 @@ export class BooksService {
 
     return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
-  async findOne(id: string): Promise<Book> {
-    const book = await this.prisma.book.findUnique({ where: { id } });
-    if (!book) throw new NotFoundException('Book not found');
-    return book;
-  }
+  async findOne(id: string) {
+  const book = await this.prisma.book.findUnique({
+    where: { id },
+    include: { owner: { select: { id: true, name: true } } },
+  });
+  if (!book) throw new NotFoundException('Book not found');
+  return book;
+}
   findAllByOwner(ownerId: string): Promise<Pick<Book, 'id' | 'name' | 'author'>[]> {
   return this.prisma.book.findMany({
     where: { ownerId },
